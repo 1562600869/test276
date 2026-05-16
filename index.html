@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>宠物医院预约与病历管理系统</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🐾 宠物医院预约与病历管理系统</h1>
+            <div id="reminder-badge" class="reminder-badge hidden"></div>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="dashboard">首页</button>
+            <button class="tab-btn" data-tab="pets">宠物档案</button>
+            <button class="tab-btn" data-tab="doctors">医生排班</button>
+            <button class="tab-btn" data-tab="appointments">预约挂号</button>
+            <button class="tab-btn" data-tab="diagnoses">诊断记录</button>
+            <button class="tab-btn" data-tab="bills">费用结算</button>
+            <button class="tab-btn" data-tab="reminders">提醒中心</button>
+        </nav>
+
+        <main>
+            <section id="dashboard" class="tab-content active">
+                <h2>系统概览</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>宠物总数</h3>
+                        <p id="pets-count">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>医生数量</h3>
+                        <p id="doctors-count">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>今日预约</h3>
+                        <p id="today-appointments">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>待处理提醒</h3>
+                        <p id="pending-reminders">0</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="pets" class="tab-content">
+                <h2>宠物档案管理</h2>
+                <button class="btn btn-primary" onclick="showPetModal()">+ 添加宠物</button>
+                <div id="pets-list" class="cards-grid"></div>
+            </section>
+
+            <section id="doctors" class="tab-content">
+                <h2>医生与排班管理</h2>
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="showDoctorModal()">+ 添加医生</button>
+                    <button class="btn btn-secondary" onclick="showScheduleModal()">+ 设置排班</button>
+                </div>
+                <h3>医生列表</h3>
+                <div id="doctors-list" class="cards-grid"></div>
+                <h3>排班表</h3>
+                <div id="schedules-list" class="table-container"></div>
+            </section>
+
+            <section id="appointments" class="tab-content">
+                <h2>预约挂号</h2>
+                <button class="btn btn-primary" onclick="showAppointmentModal()">+ 新建预约</button>
+                <div id="appointments-list" class="cards-grid"></div>
+            </section>
+
+            <section id="diagnoses" class="tab-content">
+                <h2>诊断记录与处方</h2>
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="showDiagnosisModal()">+ 新增诊断</button>
+                    <button class="btn btn-secondary" onclick="showMedicineModal()">+ 药品管理</button>
+                </div>
+                <h3>诊断记录</h3>
+                <div id="diagnoses-list" class="cards-grid"></div>
+                <h3>药品列表</h3>
+                <div id="medicines-list" class="table-container"></div>
+            </section>
+
+            <section id="bills" class="tab-content">
+                <h2>费用结算</h2>
+                <button class="btn btn-primary" onclick="showBillModal()">+ 生成账单</button>
+                <div id="bills-list" class="cards-grid"></div>
+            </section>
+
+            <section id="reminders" class="tab-content">
+                <h2>提醒中心</h2>
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="showFollowupModal()">+ 设置随访</button>
+                </div>
+                <div id="reminders-list" class="cards-grid"></div>
+            </section>
+        </main>
+    </div>
+
+    <div id="pet-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('pet-modal')">&times;</span>
+            <h2 id="pet-modal-title">添加宠物</h2>
+            <form id="pet-form" onsubmit="savePet(event)">
+                <input type="hidden" id="pet-id">
+                <label>宠物名字:</label>
+                <input type="text" id="pet-name" required>
+                <label>品种:</label>
+                <input type="text" id="pet-breed" required>
+                <label>年龄(岁):</label>
+                <input type="number" id="pet-age" step="0.1" required>
+                <label>体重(kg):</label>
+                <input type="number" id="pet-weight" step="0.1" required>
+                <label>主人姓名:</label>
+                <input type="text" id="owner-name" required>
+                <label>主人电话:</label>
+                <input type="tel" id="owner-phone" required>
+                <div id="vaccines-container">
+                    <label>疫苗接种记录:</label>
+                    <div id="vaccines-list"></div>
+                    <button type="button" class="btn btn-small" onclick="addVaccineRow()">+ 添加疫苗</button>
+                </div>
+                <button type="submit" class="btn btn-primary">保存</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="doctor-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('doctor-modal')">&times;</span>
+            <h2>添加医生</h2>
+            <form id="doctor-form" onsubmit="saveDoctor(event)">
+                <label>医生姓名:</label>
+                <input type="text" id="doctor-name" required>
+                <label>专长:</label>
+                <input type="text" id="doctor-specialty" required>
+                <label>电话:</label>
+                <input type="tel" id="doctor-phone" required>
+                <button type="submit" class="btn btn-primary">保存</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="schedule-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('schedule-modal')">&times;</span>
+            <h2>设置排班</h2>
+            <form id="schedule-form" onsubmit="saveSchedule(event)">
+                <label>选择医生:</label>
+                <select id="schedule-doctor" required></select>
+                <label>星期:</label>
+                <select id="schedule-day" required>
+                    <option value="Monday">星期一</option>
+                    <option value="Tuesday">星期二</option>
+                    <option value="Wednesday">星期三</option>
+                    <option value="Thursday">星期四</option>
+                    <option value="Friday">星期五</option>
+                    <option value="Saturday">星期六</option>
+                    <option value="Sunday">星期日</option>
+                </select>
+                <label>开始时间:</label>
+                <input type="time" id="schedule-start" required>
+                <label>结束时间:</label>
+                <input type="time" id="schedule-end" required>
+                <button type="submit" class="btn btn-primary">保存</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="appointment-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('appointment-modal')">&times;</span>
+            <h2>新建预约</h2>
+            <form id="appointment-form" onsubmit="saveAppointment(event)">
+                <label>选择医生:</label>
+                <select id="appointment-doctor" required onchange="loadAvailableSlots()"></select>
+                <label>选择宠物:</label>
+                <select id="appointment-pet" required></select>
+                <label>选择日期:</label>
+                <input type="date" id="appointment-date" required onchange="loadAvailableSlots()">
+                <label>选择时段:</label>
+                <select id="appointment-time" required></select>
+                <label>症状描述:</label>
+                <textarea id="appointment-symptoms"></textarea>
+                <button type="submit" class="btn btn-primary">保存</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="diagnosis-modal" class="modal">
+        <div class="modal-content large">
+            <span class="close" onclick="closeModal('diagnosis-modal')">&times;</span>
+            <h2>新增诊断</h2>
+            <form id="diagnosis-form" onsubmit="saveDiagnosis(event)">
+                <label>选择预约:</label>
+                <select id="diagnosis-appointment" required></select>
+                <label>主诉:</label>
+                <textarea id="diagnosis-chief-complaint" required></textarea>
+                <label>检查结果:</label>
+                <textarea id="diagnosis-examination" required></textarea>
+                <label>诊断:</label>
+                <textarea id="diagnosis-diagnosis" required></textarea>
+                <div id="prescriptions-container">
+                    <label>处方药品:</label>
+                    <div id="prescriptions-list"></div>
+                    <button type="button" class="btn btn-small" onclick="addPrescriptionRow()">+ 添加药品</button>
+                </div>
+                <label>图片URL(多个用逗号分隔):</label>
+                <input type="text" id="diagnosis-images">
+                <label>诊疗费(元):</label>
+                <input type="number" id="diagnosis-fee" step="0.01" required>
+                <button type="submit" class="btn btn-primary">保存诊断</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="medicine-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('medicine-modal')">&times;</span>
+            <h2>药品管理</h2>
+            <form id="medicine-form" onsubmit="saveMedicine(event)">
+                <label>药品名称:</label>
+                <input type="text" id="medicine-name" required>
+                <label>规格:</label>
+                <input type="text" id="medicine-spec" required>
+                <label>用法用量:</label>
+                <input type="text" id="medicine-usage" required>
+                <label>单价(元):</label>
+                <input type="number" id="medicine-price" step="0.01" required>
+                <button type="submit" class="btn btn-primary">保存</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="bill-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('bill-modal')">&times;</span>
+            <h2>生成账单</h2>
+            <form id="bill-form" onsubmit="saveBill(event)">
+                <label>选择诊断记录:</label>
+                <select id="bill-diagnosis" required></select>
+                <div id="bill-details"></div>
+                <button type="submit" class="btn btn-primary">生成账单</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="followup-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('followup-modal')">&times;</span>
+            <h2>设置随访</h2>
+            <form id="followup-form" onsubmit="saveFollowup(event)">
+                <label>选择宠物:</label>
+                <select id="followup-pet" required></select>
+                <label>选择医生:</label>
+                <select id="followup-doctor" required></select>
+                <label>随访日期:</label>
+                <input type="date" id="followup-date" required>
+                <label>随访备注:</label>
+                <textarea id="followup-notes"></textarea>
+                <button type="submit" class="btn btn-primary">保存</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
